@@ -116,7 +116,7 @@ export default function ExtensionPage() {
               <div>
                 <h4 className="text-lg font-semibold mb-2">Download the Repository</h4>
                 <p className="text-sm text-muted-foreground mb-4">Get the source code directly from our GitHub repository.</p>
-                <code className="text-xs bg-background p-3 rounded-lg border border-border/50 block w-full overflow-x-auto text-emerald-400">git clone https://github.com/anuragverma4895/AI-generated-text-detection.git</code>
+                <code className="text-xs bg-background p-3 rounded-lg border border-border/50 block w-full overflow-x-auto text-emerald-400">git clone https://github.com/anuragverma4895/AI-generated-text-detector.git</code>
               </div>
             </div>
             

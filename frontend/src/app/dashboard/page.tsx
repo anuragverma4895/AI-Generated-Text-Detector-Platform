@@ -10,7 +10,7 @@ import {
 } from "@/lib/report-format";
 import { 
   FileText, Upload, Link as LinkIcon, Loader2, ScanLine, 
-  Download
+  Download, ShieldAlert
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -35,21 +35,22 @@ export default function Dashboard() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isFetchingUrl, setIsFetchingUrl] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [progressText, setProgressText] = useState("");
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [currentReport, setCurrentReport] = useState<SavedReport | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleAnalyze = async () => {
-    if (text.trim().length < 150) return;
+  const runAnalysis = async (inputText: string, source: string) => {
+    if (inputText.trim().length < 150) return;
     setIsAnalyzing(true);
     setResult(null);
     setCurrentReport(null);
     try {
-      const res = await analyzeText(text, (msg) => setProgressText(msg));
+      const res = await analyzeText(inputText, (msg) => setProgressText(msg));
       setResult(res);
       if (!res.error) {
-        const report = saveReport(res, text, sourceName || "Pasted Text");
+        const report = saveReport(res, inputText, source || "Pasted Text");
         setCurrentReport(report);
       }
     } catch (error) {
@@ -58,6 +59,10 @@ export default function Dashboard() {
       setIsAnalyzing(false);
       setProgressText("");
     }
+  };
+
+  const handleAnalyze = async () => {
+    await runAnalysis(text, sourceName || "Pasted Text");
   };
 
   const handleUrlScan = async () => {
@@ -72,23 +77,26 @@ export default function Dashboard() {
       });
       const data = await readApiResponse(res);
       if (!res.ok) throw new Error(data.error || "Failed to fetch URL");
+      const trimmedUrl = url.trim();
       setText(data.text);
-      setSourceName(url.trim());
+      setSourceName(trimmedUrl);
       setActiveTab("text");
-      setProgressText("URL content extracted successfully.");
+      setIsFetchingUrl(false);
+      if (data.text.trim().length >= 150) {
+        await runAnalysis(data.text, trimmedUrl);
+      } else {
+        setProgressText("URL content extracted, but at least 150 characters are needed to analyze.");
+        setTimeout(() => setProgressText(""), 4000);
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown error";
       alert("Error fetching URL: " + message);
-    } finally {
       setIsFetchingUrl(false);
       setTimeout(() => setProgressText(""), 3000);
     }
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const processUploadedFile = async (file: File) => {
     if (file.size > 25 * 1024 * 1024) {
       alert("File too large. Max 25MB allowed.");
       return;
@@ -116,11 +124,27 @@ export default function Dashboard() {
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error reading file.";
       alert("Error parsing file: " + message);
+      setProgressText("");
     } finally {
       setIsUploading(false);
       setTimeout(() => setProgressText(""), 3000);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await processUploadedFile(file);
+  };
+
+  const handleFileDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingFile(false);
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+    await processUploadedFile(file);
   };
 
   const handleExportPdf = () => {
@@ -145,9 +169,12 @@ export default function Dashboard() {
     return "text-muted-foreground";
   };
 
-  const highlightedReportText = result
+  const highlightedReportText = result && !result.error
     ? splitTextWithSentenceScores(text, result.sentenceDetails)
     : [];
+
+  const isBusy = isAnalyzing || isFetchingUrl || isUploading;
+  const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
 
   return (
     <div className="section-container py-12 flex-1">
@@ -194,8 +221,8 @@ export default function Dashboard() {
                     }}
                   />
                   <div className="flex items-center justify-between">
-                    <span className={cn("text-xs", text.length < 150 ? "text-amber-500" : "text-muted-foreground")}>
-                      {text.length} / 25,000 chars {text.length > 0 && text.length < 150 && "(Need 150+)"}
+                    <span className={cn("text-xs", text.trim().length > 0 && text.trim().length < 150 ? "text-amber-500" : "text-muted-foreground")}>
+                      {text.length.toLocaleString()} chars {text.trim().length > 0 && text.trim().length < 150 && "(Need 150+)"}
                     </span>
                     <button
                       onClick={handleAnalyze}
@@ -212,7 +239,23 @@ export default function Dashboard() {
                 </div>
               )}
               {activeTab === "file" && (
-                <div className="h-80 flex flex-col items-center justify-center border-2 border-dashed border-border rounded-xl">
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIsDraggingFile(true);
+                  }}
+                  onDragLeave={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIsDraggingFile(false);
+                  }}
+                  onDrop={handleFileDrop}
+                  className={cn(
+                    "h-80 flex flex-col items-center justify-center border-2 border-dashed rounded-xl transition-colors",
+                    isDraggingFile ? "border-primary bg-primary/10" : "border-border"
+                  )}
+                >
                   {isUploading ? (
                     <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
                   ) : (
@@ -265,13 +308,13 @@ export default function Dashboard() {
 
           {progressText && (
              <div className="glass-card p-4 flex items-center justify-between">
-               <span className="text-sm text-primary animate-pulse">{progressText}</span>
-               <Loader2 className="w-4 h-4 text-primary animate-spin" />
+               <span className={cn("text-sm text-primary", isBusy && "animate-pulse")}>{progressText}</span>
+               {isBusy && <Loader2 className="w-4 h-4 text-primary animate-spin" />}
              </div>
           )}
 
           {/* Result Breakdown */}
-          {result && (
+          {result && !result.error && (
             <div className="glass-card p-6 mt-6">
               <h3 className="text-lg font-semibold mb-4 flex items-center justify-between">
                 <span>Sentence-Level Analysis</span>
@@ -309,6 +352,12 @@ export default function Dashboard() {
               <div className="flex flex-col items-center justify-center py-12 opacity-50">
                 <ScanLine className="w-16 h-16 mb-4 text-muted-foreground" />
                 <p className="text-sm">Awaiting content analysis</p>
+              </div>
+            ) : result.error ? (
+              <div className="flex flex-col items-center justify-center py-10 text-center gap-3">
+                <ShieldAlert className="w-14 h-14 text-red-500" />
+                <div className="font-bold text-red-400">Analysis Failed</div>
+                <p className="text-xs text-muted-foreground break-words">{result.label}</p>
               </div>
             ) : (
               <div className="flex flex-col items-center">
@@ -361,7 +410,7 @@ export default function Dashboard() {
           
           <div className="glass-card p-6">
              <h3 className="font-semibold mb-4 text-sm uppercase tracking-wider text-muted-foreground">Writing Metrics</h3>
-             {!result ? (
+             {!result || result.error ? (
                 <p className="text-xs text-muted-foreground text-center py-8">Available after analysis</p>
              ) : (
                 <div className="grid grid-cols-2 gap-4">
@@ -374,7 +423,7 @@ export default function Dashboard() {
                      <div className="text-[10px] uppercase text-muted-foreground tracking-wider">Sentences</div>
                   </div>
                   <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
-                     <div className="text-2xl font-bold mb-1">{(text.split(/\s+/).length).toLocaleString()}</div>
+                     <div className="text-2xl font-bold mb-1">{wordCount.toLocaleString()}</div>
                      <div className="text-[10px] uppercase text-muted-foreground tracking-wider">Words</div>
                   </div>
                   <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">

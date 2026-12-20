@@ -122,7 +122,21 @@ export function LiveDemo() {
                 </div>
               )}
 
-              {result && (
+              {result && result.error && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="flex-1 flex flex-col items-center justify-center text-center gap-3"
+                >
+                  <ShieldAlert className="w-12 h-12 text-red-500" />
+                  <span className="font-bold text-red-400">Analysis Failed</span>
+                  <p className="text-xs text-muted-foreground break-words">
+                    {result.label}
+                  </p>
+                </motion.div>
+              )}
+
+              {result && !result.error && (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}

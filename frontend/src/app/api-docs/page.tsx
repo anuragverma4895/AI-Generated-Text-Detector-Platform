@@ -79,21 +79,22 @@ export default function ApiDocsPage() {
 {`{
   "probability": 85.5,
   "label": "Likely AI-Generated",
-  "segments": 3,
+  "segments": 1,
   "segmentDetails": [
     {
       "text": "The rapid advancement of artificial intelligence has revolutionized...",
-      "probability": 92.1,
-      "label": "AI-Generated"
+      "probability": 85.5
     }
   ],
   "sentenceDetails": [
     {
       "text": "The rapid advancement of artificial intelligence has revolutionized...",
-      "probability": 92.1,
-      "label": "AI-Generated"
+      "probability": 85.5
     }
-  ]
+  ],
+  "error": false,
+  "partial": false,
+  "failedSegments": 0
 }`}
                 </pre>
                 

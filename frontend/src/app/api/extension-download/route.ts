@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 
 const GITHUB_ZIP_URL =
-  "https://github.com/anuragverma4895/AI-generated-text-detection/archive/refs/heads/main.zip";
+  "https://github.com/anuragverma4895/AI-generated-text-detector/archive/refs/heads/main.zip";
 
 export async function GET() {
   try {

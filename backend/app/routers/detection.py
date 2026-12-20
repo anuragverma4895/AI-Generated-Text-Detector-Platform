@@ -23,6 +23,8 @@ class DetectionResponse(BaseModel):
     segmentDetails: Optional[List[SegmentDetail]] = []
     sentenceDetails: Optional[List[SentenceDetail]] = []
     error: Optional[bool] = False
+    partial: Optional[bool] = False
+    failedSegments: Optional[int] = 0
 
 @router.post("/detect", response_model=DetectionResponse)
 async def detect_text(request: DetectionRequest):
@@ -34,5 +36,7 @@ async def detect_text(request: DetectionRequest):
         if result.get("error"):
             raise HTTPException(status_code=400, detail=result.get("label"))
         return result
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

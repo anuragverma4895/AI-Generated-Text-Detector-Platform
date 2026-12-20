@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Download, FileText, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -12,21 +12,34 @@ import {
   type SavedReport,
 } from "@/lib/report-store";
 
+const EMPTY_REPORTS: SavedReport[] = [];
+const emptySubscribe = () => () => {};
+
 export default function ReportsPage() {
-  const [reports, setReports] = useState<SavedReport[]>(() => getReports());
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
+  const [cleared, setCleared] = useState(false);
   const [search, setSearch] = useState("");
+
+  const reports = !isClient || cleared
+    ? EMPTY_REPORTS
+    : getReports().filter((r) => !deletedIds.includes(r.id));
 
   const handleDelete = (id: string) => {
     if (confirm("Are you sure you want to delete this report?")) {
       deleteReport(id);
-      setReports(getReports());
+      setDeletedIds((prev) => [...prev, id]);
     }
   };
 
   const handleClear = () => {
     if (confirm("Are you sure you want to delete all reports?")) {
       clearReports();
-      setReports([]);
+      setCleared(true);
     }
   };
 

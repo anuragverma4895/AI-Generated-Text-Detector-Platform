@@ -76,7 +76,7 @@ curl -X POST https://your-backend-url/api/v1/detection/detect \
 ### Prerequisites
 - Node.js (v18+)
 - Python (3.9+)
-- HuggingFace API Token (`HF_TOKEN`)
+- Optional HuggingFace API Token (`HF_TOKEN`) for private endpoints
 
 ### 1. Start Backend
 ```bash
@@ -85,10 +85,10 @@ python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
-# Add your HF_TOKEN to a .env file
+# Optional: only needed if using a private HuggingFace endpoint
 echo "HF_TOKEN=your_token_here" > .env
 
-uvicorn main:app --reload
+uvicorn app.main:app --reload
 ```
 
 ### 2. Start Frontend

@@ -76,6 +76,7 @@ export async function analyzeText(
         segments: 0,
         segmentDetails: [],
         sentenceDetails: [],
+        error: true,
       };
     }
 
