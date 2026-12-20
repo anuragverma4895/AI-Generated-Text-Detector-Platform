@@ -4,8 +4,9 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
-  title: "TruthLens AI | Advanced Content Authenticity Detection",
-  description: "Advanced AI-powered content authenticity analysis with detailed confidence scoring and enterprise-grade reporting.",
+  title: "VeriProse | ELECTRA AI Text Detector & Browser Extension",
+  description:
+    "Detect AI-generated vs. human text powered by a trained ELECTRA model. Use directly on the website or download the Chrome & Edge extension.",
 };
 
 export default function RootLayout({

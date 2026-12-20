@@ -1,16 +1,32 @@
 "use client";
 
 import { useState, useRef } from "react";
+import Link from "next/link";
 import { analyzeText, type AnalysisResult } from "@/lib/detection";
-import { exportReportAsPdf, saveReport, type SavedReport } from "@/lib/report-store";
+import {
+  exportReportAsCsv,
+  exportReportAsJson,
+  exportReportAsPdf,
+  saveReport,
+  type SavedReport,
+} from "@/lib/report-store";
 import {
   getScoreLabel,
   splitTextWithSentenceScores,
   type ReportTextPart,
 } from "@/lib/report-format";
-import { 
-  FileText, Upload, Link as LinkIcon, Loader2, ScanLine, 
-  Download, ShieldAlert
+import { EXTENSION_DOWNLOAD_URL } from "@/lib/constants";
+import {
+  AlertCircle,
+  Download,
+  FileText,
+  History,
+  Link as LinkIcon,
+  Loader2,
+  ScanLine,
+  ShieldAlert,
+  Upload,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -37,12 +53,14 @@ export default function Dashboard() {
   const [isUploading, setIsUploading] = useState(false);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [progressText, setProgressText] = useState("");
+  const [errorBanner, setErrorBanner] = useState("");
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [currentReport, setCurrentReport] = useState<SavedReport | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const runAnalysis = async (inputText: string, source: string) => {
     if (inputText.trim().length < 150) return;
+    setErrorBanner("");
     setIsAnalyzing(true);
     setResult(null);
     setCurrentReport(null);
@@ -67,6 +85,7 @@ export default function Dashboard() {
 
   const handleUrlScan = async () => {
     if (!url.trim()) return;
+    setErrorBanner("");
     setIsFetchingUrl(true);
     setProgressText("Fetching URL content...");
     try {
@@ -90,15 +109,16 @@ export default function Dashboard() {
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown error";
-      alert("Error fetching URL: " + message);
+      setErrorBanner("Could not fetch URL: " + message);
       setIsFetchingUrl(false);
-      setTimeout(() => setProgressText(""), 3000);
+      setProgressText("");
     }
   };
 
   const processUploadedFile = async (file: File) => {
+    setErrorBanner("");
     if (file.size > 25 * 1024 * 1024) {
-      alert("File too large. Max 25MB allowed.");
+      setErrorBanner("File too large. Maximum file size is 25MB.");
       return;
     }
 
@@ -120,14 +140,14 @@ export default function Dashboard() {
       setText(data.text);
       setSourceName(file.name);
       setActiveTab("text");
-      setProgressText("File content extracted successfully.");
+      setProgressText("File extracted! Review the text below and click Analyze Content.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error reading file.";
-      alert("Error parsing file: " + message);
+      setErrorBanner("Could not extract file: " + message);
       setProgressText("");
     } finally {
       setIsUploading(false);
-      setTimeout(() => setProgressText(""), 3000);
+      setTimeout(() => setProgressText(""), 4000);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
@@ -148,9 +168,15 @@ export default function Dashboard() {
   };
 
   const handleExportPdf = () => {
-    if (currentReport) {
-      exportReportAsPdf(currentReport);
-    }
+    if (currentReport) exportReportAsPdf(currentReport);
+  };
+
+  const handleExportJson = () => {
+    if (currentReport) exportReportAsJson(currentReport);
+  };
+
+  const handleExportCsv = () => {
+    if (currentReport) exportReportAsCsv(currentReport);
   };
 
   const getVerdictColor = (prob: number) => {
@@ -174,45 +200,123 @@ export default function Dashboard() {
     : [];
 
   const isBusy = isAnalyzing || isFetchingUrl || isUploading;
-  const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const trimmedLen = text.trim().length;
+  const wordCount = trimmedLen ? text.trim().split(/\s+/).length : 0;
 
   return (
-    <div className="section-container py-12 flex-1">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Detection Workspace</h1>
-        <p className="text-muted-foreground">Analyze content for AI generation and generate detailed authenticity reports.</p>
+    <div className="section-container py-10 flex-1">
+      <div className="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold mb-1">Web Detector Workspace</h1>
+          <p className="text-sm text-muted-foreground">
+            Run real-time AI detection using our trained ELECTRA model directly on this website.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/reports" className="btn-secondary py-2 px-4 text-xs sm:text-sm">
+            <History className="w-4 h-4 text-cyan-300" /> Saved Reports
+          </Link>
+          <a href={EXTENSION_DOWNLOAD_URL} download className="btn-secondary py-2 px-4 text-xs sm:text-sm">
+            <Download className="w-4 h-4 text-cyan-300" /> Get Browser Extension
+          </a>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Column: Input */}
-        <div className="lg:col-span-2 space-y-6">
+      {/* Clear 3-Step Instructions Strip */}
+      <div className="glass-card p-4 mb-6 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div className="rounded-xl bg-white/[0.03] border border-white/5 px-4 py-3">
+          <span className="font-bold text-cyan-300">Step 1 — Choose Input:</span> Paste text, drag-and-drop a PDF/DOCX/TXT file, or scan a public webpage URL.
+        </div>
+        <div className="rounded-xl bg-white/[0.03] border border-white/5 px-4 py-3">
+          <span className="font-bold text-cyan-300">Step 2 — Run ELECTRA:</span> Ensure at least 150 characters are loaded, then click <strong>Analyze Content</strong> (URL scans auto-run).
+        </div>
+        <div className="rounded-xl bg-white/[0.03] border border-white/5 px-4 py-3">
+          <span className="font-bold text-cyan-300">Step 3 — Review &amp; Export:</span> Inspect sentence highlights, view metrics, and export PDF, JSON, or CSV reports.
+        </div>
+      </div>
+
+      {errorBanner && (
+        <div className="mb-6 flex items-center justify-between gap-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-4 w-4 text-red-400 shrink-0" />
+            <span>{errorBanner}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setErrorBanner("")}
+            className="rounded-lg p-1 hover:bg-red-500/20 text-red-300"
+            aria-label="Dismiss error"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Left Column: Input + Sentence Breakdown */}
+        <div className="lg:col-span-8 space-y-6">
           <div className="glass-card overflow-hidden">
             <div className="flex border-b border-border/50">
-              <button 
+              <button
                 onClick={() => setActiveTab("text")}
-                className={cn("flex-1 py-4 text-sm font-medium flex items-center justify-center gap-2 border-b-2 transition-colors", activeTab === "text" ? "border-primary text-primary bg-primary/5" : "border-transparent text-muted-foreground hover:bg-white/5")}
+                className={cn(
+                  "flex-1 py-4 text-sm font-medium flex items-center justify-center gap-2 border-b-2 transition-colors",
+                  activeTab === "text"
+                    ? "border-cyan-400 text-cyan-300 bg-cyan-400/5"
+                    : "border-transparent text-muted-foreground hover:bg-white/5"
+                )}
               >
                 <FileText className="w-4 h-4" /> Paste Text
               </button>
-              <button 
+              <button
                 onClick={() => setActiveTab("file")}
-                className={cn("flex-1 py-4 text-sm font-medium flex items-center justify-center gap-2 border-b-2 transition-colors", activeTab === "file" ? "border-primary text-primary bg-primary/5" : "border-transparent text-muted-foreground hover:bg-white/5")}
+                className={cn(
+                  "flex-1 py-4 text-sm font-medium flex items-center justify-center gap-2 border-b-2 transition-colors",
+                  activeTab === "file"
+                    ? "border-cyan-400 text-cyan-300 bg-cyan-400/5"
+                    : "border-transparent text-muted-foreground hover:bg-white/5"
+                )}
               >
-                <Upload className="w-4 h-4" /> Upload File
+                <Upload className="w-4 h-4" /> Upload File (PDF / DOCX / TXT)
               </button>
-              <button 
+              <button
                 onClick={() => setActiveTab("url")}
-                className={cn("flex-1 py-4 text-sm font-medium flex items-center justify-center gap-2 border-b-2 transition-colors", activeTab === "url" ? "border-primary text-primary bg-primary/5" : "border-transparent text-muted-foreground hover:bg-white/5")}
+                className={cn(
+                  "flex-1 py-4 text-sm font-medium flex items-center justify-center gap-2 border-b-2 transition-colors",
+                  activeTab === "url"
+                    ? "border-cyan-400 text-cyan-300 bg-cyan-400/5"
+                    : "border-transparent text-muted-foreground hover:bg-white/5"
+                )}
               >
-                <LinkIcon className="w-4 h-4" /> Scan URL
+                <LinkIcon className="w-4 h-4" /> Scan Webpage URL
               </button>
             </div>
-            
+
             <div className="p-6">
               {activeTab === "text" && (
                 <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <span>
+                      Source: <strong className="text-slate-200">{sourceName}</strong>
+                    </span>
+                    {text.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setText("");
+                          setSourceName("Pasted Text");
+                          setResult(null);
+                          setCurrentReport(null);
+                          setErrorBanner("");
+                        }}
+                        className="hover:text-white transition-colors"
+                      >
+                        Clear input
+                      </button>
+                    )}
+                  </div>
                   <textarea
-                    className="w-full h-80 bg-background border border-border rounded-xl p-4 resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm leading-relaxed"
+                    className="w-full h-80 bg-slate-950/75 border border-white/10 rounded-xl p-4 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-400/40 text-sm leading-relaxed"
                     placeholder="Paste the text you want to analyze here... (Minimum 150 characters required)"
                     value={text}
                     onChange={(e) => {
@@ -220,14 +324,15 @@ export default function Dashboard() {
                       setSourceName("Pasted Text");
                     }}
                   />
-                  <div className="flex items-center justify-between">
-                    <span className={cn("text-xs", text.trim().length > 0 && text.trim().length < 150 ? "text-amber-500" : "text-muted-foreground")}>
-                      {text.length.toLocaleString()} chars {text.trim().length > 0 && text.trim().length < 150 && "(Need 150+)"}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className={cn("text-xs", trimmedLen > 0 && trimmedLen < 150 ? "text-amber-400" : "text-muted-foreground")}>
+                      {text.length.toLocaleString()} chars • {wordCount.toLocaleString()} words{" "}
+                      {trimmedLen > 0 && trimmedLen < 150 && `(${150 - trimmedLen} more chars needed)`}
                     </span>
                     <button
                       onClick={handleAnalyze}
-                      disabled={isAnalyzing || text.trim().length < 150}
-                      className="btn-primary"
+                      disabled={isAnalyzing || trimmedLen < 150}
+                      className={cn("btn-primary", (isAnalyzing || trimmedLen < 150) && "opacity-50 cursor-not-allowed")}
                     >
                       {isAnalyzing ? (
                         <><Loader2 className="w-4 h-4 animate-spin" /> Analyzing...</>
@@ -252,19 +357,21 @@ export default function Dashboard() {
                   }}
                   onDrop={handleFileDrop}
                   className={cn(
-                    "h-80 flex flex-col items-center justify-center border-2 border-dashed rounded-xl transition-colors",
-                    isDraggingFile ? "border-primary bg-primary/10" : "border-border"
+                    "h-80 flex flex-col items-center justify-center border-2 border-dashed rounded-xl transition-colors p-6 text-center",
+                    isDraggingFile ? "border-cyan-400 bg-cyan-400/10" : "border-white/15"
                   )}
                 >
                   {isUploading ? (
-                    <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
+                    <Loader2 className="w-10 h-10 text-cyan-300 animate-spin mb-4" />
                   ) : (
                     <Upload className="w-10 h-10 text-muted-foreground mb-4" />
                   )}
-                  <p className="text-sm text-muted-foreground mb-2">
-                    {isUploading ? "Extracting text..." : "Drag and drop a file here, or click to browse"}
+                  <p className="text-sm text-slate-200 font-medium mb-1">
+                    {isUploading ? "Extracting text from file..." : "Drag and drop a file here, or click to select"}
                   </p>
-                  <p className="text-xs text-muted-foreground mb-4">Supports PDF, DOCX, TXT (Max 25MB)</p>
+                  <p className="text-xs text-muted-foreground mb-5">
+                    Supports PDF, DOCX, and TXT files (Max 25MB). Extracted text loads into the editor for analysis.
+                  </p>
                   <input
                     type="file"
                     accept=".txt,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
@@ -272,31 +379,36 @@ export default function Dashboard() {
                     onChange={handleFileUpload}
                     className="hidden"
                   />
-                  <button 
-                    onClick={() => fileInputRef.current?.click()} 
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
                     disabled={isUploading}
-                    className="btn-secondary text-xs py-2"
+                    className="btn-secondary text-xs py-2.5 px-5"
                   >
-                    Select File
+                    Select Document
                   </button>
                 </div>
               )}
               {activeTab === "url" && (
-                <div className="h-80 flex flex-col items-center justify-center border-2 border-dashed border-border rounded-xl p-8">
+                <div className="h-80 flex flex-col items-center justify-center border-2 border-dashed border-white/15 rounded-xl p-8">
                   <LinkIcon className="w-10 h-10 text-muted-foreground mb-4" />
-                  <p className="text-sm text-muted-foreground mb-6 text-center">Enter a webpage URL to extract and analyze its text content.</p>
-                  <div className="w-full max-w-md flex flex-col gap-4">
+                  <p className="text-sm text-slate-200 font-medium mb-1 text-center">
+                    Scan Any Public Webpage
+                  </p>
+                  <p className="text-xs text-muted-foreground mb-6 text-center max-w-md">
+                    Enter an HTTP/HTTPS URL. We extract the page text and automatically run ELECTRA detection.
+                  </p>
+                  <div className="w-full max-w-lg flex flex-col sm:flex-row gap-3">
                     <input
                       type="url"
                       placeholder="https://example.com/article"
                       value={url}
                       onChange={(e) => setUrl(e.target.value)}
-                      className="w-full bg-background border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="flex-1 bg-slate-950/75 border border-white/15 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/40"
                     />
                     <button
                       onClick={handleUrlScan}
                       disabled={isFetchingUrl || !url.trim()}
-                      className="btn-primary justify-center"
+                      className="btn-primary justify-center shrink-0"
                     >
                       {isFetchingUrl ? <Loader2 className="w-4 h-4 animate-spin" /> : "Fetch & Analyze"}
                     </button>
@@ -307,28 +419,30 @@ export default function Dashboard() {
           </div>
 
           {progressText && (
-             <div className="glass-card p-4 flex items-center justify-between">
-               <span className={cn("text-sm text-primary", isBusy && "animate-pulse")}>{progressText}</span>
-               {isBusy && <Loader2 className="w-4 h-4 text-primary animate-spin" />}
-             </div>
+            <div className="glass-card p-4 flex items-center justify-between">
+              <span className={cn("text-sm text-cyan-300", isBusy && "animate-pulse")}>{progressText}</span>
+              {isBusy && <Loader2 className="w-4 h-4 text-cyan-300 animate-spin" />}
+            </div>
           )}
 
           {/* Result Breakdown */}
           {result && !result.error && (
-            <div className="glass-card p-6 mt-6">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold mb-4 flex items-center justify-between">
                 <span>Sentence-Level Analysis</span>
-                <span className="text-xs font-normal text-muted-foreground px-2 py-1 bg-white/5 rounded border border-border/50">{result.segments} segments analyzed</span>
+                <span className="text-xs font-normal text-muted-foreground px-2.5 py-1 bg-white/5 rounded border border-border/50">
+                  {result.segments} segment(s) analyzed
+                </span>
               </h3>
-              
-              <div className="flex gap-4 mb-6 text-xs border border-border/50 rounded-lg p-3 bg-background/50">
+
+              <div className="flex flex-wrap gap-4 mb-6 text-xs border border-border/50 rounded-lg p-3 bg-slate-950/50">
                 <div className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-red-500/20 border border-red-500/50"></div> AI Likely (&gt;75%)</div>
                 <div className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-amber-500/20 border border-amber-500/50"></div> AI Possible (50-75%)</div>
                 <div className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-yellow-500/20 border border-yellow-500/50"></div> Uncertain (30-50%)</div>
-                <div className="flex items-center gap-2"><div className="w-3 h-3 rounded"></div> Human (&lt;30%)</div>
+                <div className="flex items-center gap-2"><div className="w-3 h-3 rounded border border-white/15"></div> Human (&lt;30%)</div>
               </div>
 
-              <div className="bg-background/80 border border-border/50 rounded-xl p-6 text-sm leading-loose break-words whitespace-pre-wrap max-h-[500px] overflow-y-auto custom-scrollbar">
+              <div className="bg-slate-950/75 border border-white/10 rounded-xl p-6 text-sm leading-loose break-words whitespace-pre-wrap max-h-[500px] overflow-y-auto">
                 {highlightedReportText.map((part, idx) => (
                   <span
                     key={idx}
@@ -343,15 +457,20 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* Right Column: Results Overview */}
-        <div className="space-y-6">
-          <div className={cn("glass-card p-6 transition-all", result ? "border-primary/50 shadow-glow" : "")}>
-            <h3 className="font-semibold mb-6 text-center text-sm uppercase tracking-wider text-muted-foreground">Detection Result</h3>
-            
+        {/* Right Column: Results Overview & Export */}
+        <div className="lg:col-span-4 space-y-6">
+          <div className={cn("glass-card p-6 transition-all", result && !result.error ? "border-cyan-400/40" : "")}>
+            <h3 className="font-semibold mb-6 text-center text-xs uppercase tracking-widest text-muted-foreground">
+              ELECTRA Detection Result
+            </h3>
+
             {!result ? (
-              <div className="flex flex-col items-center justify-center py-12 opacity-50">
-                <ScanLine className="w-16 h-16 mb-4 text-muted-foreground" />
-                <p className="text-sm">Awaiting content analysis</p>
+              <div className="flex flex-col items-center justify-center py-12 opacity-60 text-center">
+                <ScanLine className="w-16 h-16 mb-4 text-cyan-300/70" />
+                <p className="text-sm font-medium mb-1">Awaiting content analysis</p>
+                <p className="text-xs text-muted-foreground max-w-xs">
+                  Paste text, upload a document, or enter a URL on the left to begin.
+                </p>
               </div>
             ) : result.error ? (
               <div className="flex flex-col items-center justify-center py-10 text-center gap-3">
@@ -375,7 +494,7 @@ export default function Dashboard() {
                 </div>
 
                 <div className="text-center w-full">
-                  <div className={cn("inline-flex items-center gap-2 text-lg font-bold px-4 py-2 rounded-lg bg-background/50 border border-border/50", getVerdictColor(result.probability))}>
+                  <div className={cn("inline-flex items-center gap-2 text-base font-bold px-4 py-2 rounded-lg bg-slate-950/70 border border-white/10", getVerdictColor(result.probability))}>
                     {result.label}
                   </div>
                 </div>
@@ -386,7 +505,7 @@ export default function Dashboard() {
                       <span className="text-red-400 font-medium">AI-Generated</span>
                       <span className="font-mono text-red-400">{result.probability.toFixed(1)}%</span>
                     </div>
-                    <div className="h-2 w-full bg-background rounded-full overflow-hidden">
+                    <div className="h-2 w-full bg-slate-950 rounded-full overflow-hidden">
                       <div className="h-full bg-gradient-to-r from-red-600 to-red-400" style={{ width: `${result.probability}%` }}></div>
                     </div>
                   </div>
@@ -395,43 +514,55 @@ export default function Dashboard() {
                       <span className="text-emerald-400 font-medium">Human-Written</span>
                       <span className="font-mono text-emerald-400">{(100 - result.probability).toFixed(1)}%</span>
                     </div>
-                    <div className="h-2 w-full bg-background rounded-full overflow-hidden">
+                    <div className="h-2 w-full bg-slate-950 rounded-full overflow-hidden">
                       <div className="h-full bg-gradient-to-r from-emerald-600 to-emerald-400" style={{ width: `${100 - result.probability}%` }}></div>
                     </div>
                   </div>
                 </div>
-                
-                <button onClick={handleExportPdf} disabled={!currentReport} className="btn-secondary w-full mt-8 text-sm">
-                  <Download className="w-4 h-4" /> Download PDF
-                </button>
+
+                <div className="w-full mt-8 space-y-2.5">
+                  <button onClick={handleExportPdf} disabled={!currentReport} className="btn-primary w-full justify-center text-sm py-2.5">
+                    <Download className="w-4 h-4" /> Export PDF Report
+                  </button>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button onClick={handleExportJson} disabled={!currentReport} className="btn-secondary justify-center text-xs py-2 px-3">
+                      Download JSON
+                    </button>
+                    <button onClick={handleExportCsv} disabled={!currentReport} className="btn-secondary justify-center text-xs py-2 px-3">
+                      Download CSV
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </div>
-          
+
           <div className="glass-card p-6">
-             <h3 className="font-semibold mb-4 text-sm uppercase tracking-wider text-muted-foreground">Writing Metrics</h3>
-             {!result || result.error ? (
-                <p className="text-xs text-muted-foreground text-center py-8">Available after analysis</p>
-             ) : (
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
-                     <div className="text-2xl font-bold mb-1">{result.segments}</div>
-                     <div className="text-[10px] uppercase text-muted-foreground tracking-wider">Segments</div>
-                  </div>
-                  <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
-                     <div className="text-2xl font-bold mb-1">{result.sentenceDetails.length}</div>
-                     <div className="text-[10px] uppercase text-muted-foreground tracking-wider">Sentences</div>
-                  </div>
-                  <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
-                     <div className="text-2xl font-bold mb-1">{wordCount.toLocaleString()}</div>
-                     <div className="text-[10px] uppercase text-muted-foreground tracking-wider">Words</div>
-                  </div>
-                  <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
-                     <div className="text-2xl font-bold mb-1">{(text.length).toLocaleString()}</div>
-                     <div className="text-[10px] uppercase text-muted-foreground tracking-wider">Chars</div>
-                  </div>
+            <h3 className="font-semibold mb-4 text-xs uppercase tracking-widest text-muted-foreground">
+              Writing Metrics
+            </h3>
+            {!result || result.error ? (
+              <p className="text-xs text-muted-foreground text-center py-6">Available after analysis</p>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-slate-950/60 p-4 rounded-xl border border-white/10 text-center">
+                  <div className="text-2xl font-bold mb-1">{result.segments}</div>
+                  <div className="text-[10px] uppercase text-muted-foreground tracking-wider">Segments</div>
                 </div>
-             )}
+                <div className="bg-slate-950/60 p-4 rounded-xl border border-white/10 text-center">
+                  <div className="text-2xl font-bold mb-1">{result.sentenceDetails.length}</div>
+                  <div className="text-[10px] uppercase text-muted-foreground tracking-wider">Sentences</div>
+                </div>
+                <div className="bg-slate-950/60 p-4 rounded-xl border border-white/10 text-center">
+                  <div className="text-2xl font-bold mb-1">{wordCount.toLocaleString()}</div>
+                  <div className="text-[10px] uppercase text-muted-foreground tracking-wider">Words</div>
+                </div>
+                <div className="bg-slate-950/60 p-4 rounded-xl border border-white/10 text-center">
+                  <div className="text-2xl font-bold mb-1">{text.length.toLocaleString()}</div>
+                  <div className="text-[10px] uppercase text-muted-foreground tracking-wider">Chars</div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

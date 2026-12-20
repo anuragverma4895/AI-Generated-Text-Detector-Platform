@@ -1,12 +1,12 @@
-# TruthLens AI — Enterprise-Grade AI Text Detection
+# VeriProse — AI Text Authenticity Platform
 
-![TruthLens AI](https://img.shields.io/badge/TruthLens-AI-blueviolet?style=for-the-badge)
+![VeriProse](https://img.shields.io/badge/VeriProse-ELECTRA-blueviolet?style=for-the-badge)
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=FastAPI&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 
-TruthLens AI is an advanced, high-precision content authenticity platform designed to detect AI-generated text. Powered by an ELECTRA deep learning model, it offers accurate sentence-level analysis, multi-language support with automatic translation, and detailed reporting.
+VeriProse is an advanced, high-precision content authenticity platform designed to detect AI-generated text. Powered by a trained ELECTRA deep learning model deployed on Hugging Face, it offers accurate sentence-level analysis, multi-language support with automatic translation, and detailed reporting.
 
 ---
 
@@ -27,7 +27,7 @@ The project includes a full-featured browser extension that lets you scan any we
 
 ### Quick Install
 
-1. Download the extension ZIP by clicking the **Download Extension** button on the TruthLens website.
+1. Download the extension ZIP by clicking the **Download Extension** button on the VeriProse website.
 2. Unzip the downloaded folder.
 3. Open your browser's extension page (`chrome://extensions/` for Chrome/Edge/Brave).
 4. Enable **Developer Mode** (usually a toggle in the top-right corner).

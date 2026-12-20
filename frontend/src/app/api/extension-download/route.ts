@@ -23,7 +23,7 @@ export async function GET() {
       headers: {
         "Content-Type": "application/zip",
         "Content-Disposition":
-          'attachment; filename="TruthLens-AI-Extension.zip"',
+          'attachment; filename="VeriProse-Extension.zip"',
         "Content-Length": String(blob.size),
       },
     });

@@ -1,1 +1,1 @@
-# TruthLens AI Backend
+# VeriProse Backend

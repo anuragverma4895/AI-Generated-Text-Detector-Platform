@@ -14,33 +14,33 @@ import {
 const features = [
   {
     icon: <ScanSearch className="w-6 h-6 text-primary" />,
-    title: "Deep Sequence Analysis",
-    description: "Powered by a state-of-the-art ELECTRA neural network that analyzes context and token probabilities.",
+    title: "Trained ELECTRA Classifier",
+    description: "Every prediction comes directly from our fine-tuned ELECTRA sequence classifier deployed on Hugging Face—zero hardcoded or random scores.",
   },
   {
     icon: <FileText className="w-6 h-6 text-secondary" />,
-    title: "Sentence-Level Highlighting",
-    description: "Don't just get a score. See exactly which sentences trigger the AI detectors with precise color-coding.",
+    title: "Segment & Sentence Breakdown",
+    description: "Long texts are split cleanly at sentence boundaries into 1,500-character segments and length-weighted for accurate overall scoring.",
   },
   {
     icon: <FileCheck2 className="w-6 h-6 text-emerald-500" />,
-    title: "PDF & Document Support",
-    description: "Upload PDFs, Docs, and files directly. We extract the text and analyze large documents seamlessly.",
+    title: "Paste, Upload Files, or Scan URLs",
+    description: "Check text directly on the website by pasting content, uploading PDF/DOCX/TXT documents, or fetching text from any public webpage URL.",
   },
   {
     icon: <Globe className="w-6 h-6 text-amber-500" />,
-    title: "Multi-Language Ready",
-    description: "Built-in translation pipeline automatically processes non-English text for universal detection.",
+    title: "Auto Language Detection",
+    description: "Automatically detects non-English input and translates it to English before scoring with the ELECTRA model.",
   },
   {
     icon: <Zap className="w-6 h-6 text-cyan-500" />,
-    title: "Real-Time Extension",
-    description: "Scan any webpage instantly with our Chrome and Edge extension. Just click the shield or select text.",
+    title: "Downloadable Chrome & Edge Extension",
+    description: "Install the extension ZIP to scan entire webpages with the floating panel, upload PDFs in the popup, or right-click highlighted text.",
   },
   {
     icon: <Shield className="w-6 h-6 text-rose-500" />,
-    title: "Enterprise Grade Reports",
-    description: "Generate and export beautiful PDF, CSV, and JSON reports with your branding for clients or academic use.",
+    title: "Exportable Analysis Reports",
+    description: "Save past scans locally in your browser and export complete authenticity reports in PDF, JSON, or CSV format.",
   },
 ];
 
@@ -61,10 +61,10 @@ export function FeaturesSection() {
   return (
     <section id="features" className="section-spacing scroll-mt-20 bg-bg-secondary relative">
       <div className="section-container">
-        <div className="text-center mb-16">
-          <h2 className="section-title">Beyond Basic Detection</h2>
+        <div className="text-center mb-12">
+          <h2 className="section-title">How VeriProse Works</h2>
           <p className="section-subtitle">
-            TruthLens AI combines advanced natural language processing with an intuitive interface to give you unprecedented visibility into content origins.
+            Everything built into the Chrome extension is also integrated into this web platform—use whichever workflow fits you best.
           </p>
         </div>
 

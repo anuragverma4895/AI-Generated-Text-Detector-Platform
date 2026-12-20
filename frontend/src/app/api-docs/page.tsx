@@ -18,10 +18,10 @@ export default function ApiDocsPage() {
       </aside>
 
       {/* Content */}
-      <main className="flex-1 max-w-4xl">
-        <div className="mb-12">
+      <main className="flex-1 min-w-0">
+        <div className="mb-10">
           <h1 className="text-4xl font-bold mb-4">API Platform</h1>
-          <p className="text-lg text-muted-foreground">Integrate the free TruthLens AI detection flow directly into your applications, CMS, or automated workflows.</p>
+          <p className="text-lg text-muted-foreground">Integrate the VeriProse ELECTRA detection flow directly into your applications, CMS, or automated workflows.</p>
         </div>
 
         <div className="space-y-12">
@@ -29,8 +29,8 @@ export default function ApiDocsPage() {
             <h2 className="text-2xl font-bold mb-4 flex items-center gap-2"><Book className="w-6 h-6 text-primary" /> Getting Started</h2>
             <div className="glass-card p-6">
               <p className="text-muted-foreground mb-4">
-                The TruthLens API is a RESTful service that accepts JSON requests and returns AI probability scores along with sentence-level breakdowns. 
-                Our API handles text chunking and language translation automatically.
+                The VeriProse API is a RESTful service that accepts JSON requests and returns real AI probability scores from the trained ELECTRA model along with sentence-level breakdowns. 
+                Our backend handles text cleaning, 1,500-character chunking, and automatic non-English translation.
               </p>
               <div className="bg-background border border-border/50 rounded-lg p-4 font-mono text-sm">
                 <span className="text-muted-foreground">Backend route:</span> <span className="text-emerald-400">/api/v1/detection/detect</span>

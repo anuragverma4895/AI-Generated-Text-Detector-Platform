@@ -88,18 +88,23 @@ body {
 
 /* ── Glass Card ── */
 .glass-card {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)),
+    rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
   border-radius: var(--radius-xl);
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
-  transition: all 0.3s ease;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 
 .glass-card:hover {
-  background: var(--bg-card-hover);
-  border-color: rgba(124, 58, 237, 0.15);
-  box-shadow: var(--shadow-glow);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03)),
+    rgba(2, 6, 23, 0.8);
+  border-color: rgba(34, 211, 238, 0.28);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42), 0 0 36px rgba(34, 211, 238, 0.1);
 }
 
 /* 3D Surfaces */
@@ -318,30 +323,31 @@ body {
 
 /* ── Section ── */
 .section-container {
-  max-width: 1200px;
+  width: 100%;
+  max-width: 1520px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 clamp(16px, 2.8vw, 48px);
 }
 
 .section-spacing {
-  padding-top: 100px;
-  padding-bottom: 100px;
+  padding-top: 72px;
+  padding-bottom: 72px;
 }
 
 .section-title {
-  font-size: 2.5rem;
+  font-size: 2.35rem;
   font-weight: 800;
   letter-spacing: 0;
-  line-height: 1.2;
-  margin-bottom: 16px;
+  line-height: 1.18;
+  margin-bottom: 14px;
 }
 
 .section-subtitle {
-  font-size: 1.125rem;
+  font-size: 1.075rem;
   color: var(--text-secondary);
-  max-width: 600px;
+  max-width: 740px;
   margin: 0 auto;
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 /* ── Animated Background Grid ── */

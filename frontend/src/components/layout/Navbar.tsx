@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV_LINKS, SITE_NAME } from "@/lib/constants";
-import { ShieldCheck, Menu, X } from "lucide-react";
+import { EXTENSION_DOWNLOAD_URL, NAV_LINKS, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
+import { ShieldCheck, Menu, X, Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -59,25 +59,30 @@ export function Navbar() {
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-slate-950/88 backdrop-blur-2xl">
-      <div className="section-container flex h-16 items-center justify-between gap-5">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-slate-950/90 backdrop-blur-2xl">
+      <div className="section-container flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex min-w-fit items-center gap-3 group" onClick={() => setMobileMenuOpen(false)}>
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-300/20 bg-white/[0.07] text-cyan-100 shadow-sm transition-colors group-hover:border-cyan-300/45 group-hover:bg-cyan-300/10">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-300/25 bg-cyan-400/10 text-cyan-200 shadow-sm transition-colors group-hover:border-cyan-300/50 group-hover:bg-cyan-300/15">
             <ShieldCheck className="h-5 w-5" />
           </div>
-          <span className="hidden text-lg font-extrabold tracking-tight text-white sm:block">
-            {SITE_NAME}
-          </span>
+          <div className="flex flex-col leading-none">
+            <span className="text-lg font-extrabold tracking-tight text-white">
+              {SITE_NAME}
+            </span>
+            <span className="hidden text-[10px] font-medium tracking-wider text-cyan-300/80 sm:block">
+              {SITE_TAGLINE}
+            </span>
+          </div>
         </Link>
 
-        <nav className="hidden min-w-0 flex-1 items-center justify-end gap-5 lg:flex">
+        <nav className="hidden min-w-0 flex-1 items-center justify-end gap-3 lg:flex">
           <ul className="flex min-w-0 items-center gap-1 rounded-full border border-white/10 bg-white/[0.035] p-1">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
                   className={cn(
-                    "block rounded-full px-3.5 py-2 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/[0.08] hover:text-white",
+                    "block whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/[0.08] hover:text-white",
                     isActiveLink(link.href) && "bg-gradient-to-r from-cyan-400/20 to-violet-400/20 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)]"
                   )}
                 >
@@ -86,8 +91,17 @@ export function Navbar() {
               </li>
             ))}
           </ul>
+          <a
+            href={EXTENSION_DOWNLOAD_URL}
+            download
+            className="btn-secondary shrink-0 px-4 py-2 text-sm"
+            title="Download Chrome & Edge Extension ZIP"
+          >
+            <Download className="h-4 w-4 text-cyan-300" />
+            Download ZIP
+          </a>
           <Link href="/dashboard" className="btn-primary shrink-0 px-5 py-2 text-sm">
-            Free Detector
+            Use Web Detector
           </Link>
         </nav>
 
@@ -125,13 +139,24 @@ export function Navbar() {
                   </li>
                 ))}
               </ul>
-              <Link
-                href="/dashboard"
-                className="btn-primary mt-2 w-full justify-center"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Free Detector
-              </Link>
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <a
+                  href={EXTENSION_DOWNLOAD_URL}
+                  download
+                  className="btn-secondary w-full justify-center"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <Download className="h-4 w-4 text-cyan-300" />
+                  Download Extension
+                </a>
+                <Link
+                  href="/dashboard"
+                  className="btn-primary w-full justify-center"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Use Web Detector
+                </Link>
+              </div>
             </div>
           </motion.div>
         )}

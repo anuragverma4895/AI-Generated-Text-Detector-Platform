@@ -2,7 +2,16 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { Download, ScanLine, ShieldCheck, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Cpu,
+  Download,
+  FileText,
+  Globe,
+  Puzzle,
+  ScanLine,
+  Sparkles,
+} from "lucide-react";
 import { EXTENSION_DOWNLOAD_URL } from "@/lib/constants";
 import { Hero3DScene } from "./Hero3DScene";
 
@@ -12,100 +21,172 @@ export function HeroSection() {
       <Hero3DScene />
       <div className="hero-depth-layer"></div>
 
-      <div className="section-container relative z-10 grid min-h-[calc(100vh-5rem)] items-center gap-12 py-16 lg:grid-cols-[0.95fr_1.05fr] lg:py-20">
+      <div className="section-container relative z-10 grid min-h-[calc(100vh-5rem)] items-center gap-10 py-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:py-16">
         <div className="text-center lg:text-left">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-4 py-2 text-cyan-100 shadow-[0_14px_40px_rgba(34,211,238,0.12)] backdrop-blur-md mb-8"
-        >
-          <Sparkles className="h-4 w-4 text-cyan-300" />
-          <span className="text-sm font-semibold">TruthLens AI v2.0 is now live</span>
-        </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-4 py-2 text-cyan-100 shadow-[0_14px_40px_rgba(34,211,238,0.12)] backdrop-blur-md"
+          >
+            <Sparkles className="h-4 w-4 text-cyan-300" />
+            <span className="text-xs font-semibold sm:text-sm">
+              Powered by our trained ELECTRA model on Hugging Face
+            </span>
+          </motion.div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="mb-6 text-5xl font-black leading-[0.98] md:text-7xl"
-        >
-          Detect AI Text With a <span className="gradient-text">3D Neural Lens</span>
-        </motion.h1>
+          <motion.h1
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+            className="mb-5 text-4xl font-black leading-[1.04] sm:text-5xl lg:text-6xl xl:text-7xl"
+          >
+            Detect AI Text <span className="gradient-text">On This Website</span> or via{" "}
+            <span className="text-cyan-300">Browser Extension</span>
+          </motion.h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl lg:mx-0"
-        >
-          Advanced AI-powered authenticity analysis with detailed confidence scoring, sentence-level highlighting, and enterprise-grade reporting.
-          Free to use from the first scan.
-        </motion.p>
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.16 }}
+            className="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg lg:mx-0"
+          >
+            Choose how you want to scan: paste text, upload PDF/DOCX/TXT files, or check any
+            webpage URL right here—or download our free Chrome &amp; Edge extension to analyze
+            any page directly in your browser.
+          </motion.p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start"
-        >
-          <Link href="/dashboard" className="btn-primary depth-button w-full sm:w-auto text-base py-3 px-8">
-            <ScanLine className="w-5 h-5" />
-            Start Free Analysis
-          </Link>
-          <a href={EXTENSION_DOWNLOAD_URL} download className="btn-secondary depth-button w-full sm:w-auto text-base py-3 px-8">
-            <Download className="w-5 h-5" />
-            Download Extension
-          </a>
-        </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.24 }}
+            className="flex flex-col items-center justify-center gap-3.5 sm:flex-row lg:justify-start"
+          >
+            <Link
+              href="/dashboard"
+              className="btn-primary depth-button w-full justify-center py-3.5 px-7 text-base sm:w-auto"
+            >
+              <ScanLine className="h-5 w-5" />
+              Use Web Detector
+            </Link>
+            <a
+              href={EXTENSION_DOWNLOAD_URL}
+              download
+              className="btn-secondary depth-button w-full justify-center py-3.5 px-7 text-base sm:w-auto"
+            >
+              <Download className="h-5 w-5 text-cyan-300" />
+              Download Extension (.ZIP)
+            </a>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.45, delay: 0.32 }}
+            className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-400 lg:justify-start"
+          >
+            <a href="#demo" className="inline-flex items-center gap-1.5 hover:text-cyan-300 transition-colors">
+              Quick test below <ArrowRight className="h-3.5 w-3.5" />
+            </a>
+            <Link href="/extension#install-guide" className="inline-flex items-center gap-1.5 hover:text-cyan-300 transition-colors">
+              Step-by-step extension install guide <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </motion.div>
         </div>
 
+        {/* Clear Dual-Workflow Quick Guide Card (No random/fake scores) */}
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.5 }}
-          className="hero-console mx-auto w-full max-w-2xl lg:max-w-none"
+          transition={{ duration: 0.6, delay: 0.3 }}
+          className="hero-console mx-auto w-full"
         >
-          <div className="depth-card p-2 md:p-4">
-            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-slate-950/80 md:rounded-[24px]">
-              <div className="h-10 border-b border-border/50 flex items-center px-4 gap-2 bg-background/50">
-                <div className="flex gap-1.5">
-                  <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-                  <div className="w-3 h-3 rounded-full bg-amber-500/80"></div>
-                  <div className="w-3 h-3 rounded-full bg-emerald-500/80"></div>
-                </div>
-                <div className="mx-auto bg-background border border-border/50 rounded text-xs px-3 py-1 text-muted-foreground flex items-center gap-2">
-                  <ShieldCheck className="w-3 h-3 text-primary" /> truthlens.ai/dashboard
+          <div className="depth-card p-5 sm:p-7">
+            <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex items-center gap-2.5">
+                <Cpu className="h-5 w-5 text-cyan-300" />
+                <div>
+                  <h2 className="text-sm font-bold text-white sm:text-base">
+                    2 Ways to Use VeriProse
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Both modes run the exact same trained ELECTRA model
+                  </p>
                 </div>
               </div>
-              <div className="absolute inset-x-8 top-16 h-px bg-gradient-to-r from-transparent via-cyan-300/80 to-transparent shadow-[0_0_24px_rgba(34,211,238,0.9)]"></div>
-              <div className="relative flex flex-col gap-6 p-6 md:flex-row md:p-8">
-                <div className="flex-1 space-y-4">
-                  <div className="h-4 bg-white/[0.12] rounded w-3/4"></div>
-                  <div className="h-4 bg-white/10 rounded w-full"></div>
-                  <div className="h-4 bg-cyan-400/20 rounded w-5/6 relative overflow-hidden">
-                     <div className="absolute inset-y-0 left-0 w-1/2 animate-pulse bg-cyan-300/35"></div>
+              <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+                Real-Time Inference
+              </span>
+            </div>
+
+            <div className="grid gap-4">
+              {/* Path 1: Website */}
+              <div className="rounded-xl border border-white/10 bg-slate-950/75 p-4 transition-colors hover:border-cyan-400/35">
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/20 text-violet-300">
+                      <Globe className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <div className="text-sm font-bold text-white">Option 1: Use Directly on This Website</div>
+                      <div className="text-xs text-slate-400">No installation needed</div>
+                    </div>
                   </div>
-                  <div className="h-4 bg-white/10 rounded w-full"></div>
-                  <div className="h-4 bg-white/10 rounded w-4/5"></div>
-                  <div className="h-4 bg-rose-400/20 rounded w-2/3"></div>
+                  <Link href="/dashboard" className="text-xs font-semibold text-cyan-300 hover:underline whitespace-nowrap">
+                    Open Workspace →
+                  </Link>
                 </div>
-                <div className="w-full md:w-48 flex-shrink-0 flex flex-col items-center justify-center border-l border-border/50 pl-6 gap-4">
-                   <div className="relative w-32 h-32 flex items-center justify-center">
-                     <svg viewBox="0 0 100 100" className="w-full h-full transform -rotate-90">
-                       <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" className="text-muted/20" strokeWidth="8"></circle>
-                       <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" className="text-red-500 animate-pulse-glow" strokeWidth="8" strokeDasharray="283" strokeDashoffset="40"></circle>
-                     </svg>
-                     <div className="absolute text-center">
-                       <div className="text-3xl font-bold text-red-500">85%</div>
-                       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">AI Score</div>
-                     </div>
-                   </div>
-                   <div className="flex items-center gap-1.5 rounded-full bg-red-500/10 px-3 py-1 text-sm font-semibold text-red-300 ring-1 ring-red-400/20">
-                     Likely AI
-                   </div>
-                </div>
+                <ol className="grid gap-1.5 pl-1 text-xs text-slate-300 sm:grid-cols-3">
+                  <li className="rounded-lg bg-white/[0.03] p-2.5">
+                    <span className="font-bold text-cyan-300">1. Input:</span> Paste text, upload PDF/DOCX/TXT, or enter URL
+                  </li>
+                  <li className="rounded-lg bg-white/[0.03] p-2.5">
+                    <span className="font-bold text-cyan-300">2. Analyze:</span> Needs 150+ chars; auto-chunks &amp; scores
+                  </li>
+                  <li className="rounded-lg bg-white/[0.03] p-2.5">
+                    <span className="font-bold text-cyan-300">3. Export:</span> Sentence highlights &amp; PDF/JSON/CSV report
+                  </li>
+                </ol>
               </div>
+
+              {/* Path 2: Extension */}
+              <div className="rounded-xl border border-white/10 bg-slate-950/75 p-4 transition-colors hover:border-cyan-400/35">
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/20 text-cyan-300">
+                      <Puzzle className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <div className="text-sm font-bold text-white">Option 2: Download Browser Extension</div>
+                      <div className="text-xs text-slate-400">Chrome, Edge &amp; Brave (Manifest V3)</div>
+                    </div>
+                  </div>
+                  <a href={EXTENSION_DOWNLOAD_URL} download className="text-xs font-semibold text-cyan-300 hover:underline whitespace-nowrap">
+                    Download .ZIP →
+                  </a>
+                </div>
+                <ol className="grid gap-1.5 pl-1 text-xs text-slate-300 sm:grid-cols-3">
+                  <li className="rounded-lg bg-white/[0.03] p-2.5">
+                    <span className="font-bold text-emerald-300">1. Download:</span> Get ZIP &amp; unzip folder on your PC
+                  </li>
+                  <li className="rounded-lg bg-white/[0.03] p-2.5">
+                    <span className="font-bold text-emerald-300">2. Install:</span> Open <code className="text-cyan-200">chrome://extensions/</code> → Load unpacked
+                  </li>
+                  <li className="rounded-lg bg-white/[0.03] p-2.5">
+                    <span className="font-bold text-emerald-300">3. Scan:</span> Scan full webpages, selected text, or PDFs
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-white/[0.02] px-3.5 py-2.5 text-xs text-slate-400">
+              <span className="inline-flex items-center gap-1.5">
+                <FileText className="h-3.5 w-3.5 text-cyan-300" />
+                Supports English &amp; non-English auto-translation, 1500-char chunking, real logits softmax
+              </span>
+              <Link href="/extension" className="font-semibold text-slate-200 hover:text-cyan-300">
+                Install Guide →
+              </Link>
             </div>
           </div>
         </motion.div>

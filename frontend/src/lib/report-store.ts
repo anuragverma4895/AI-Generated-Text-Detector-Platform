@@ -18,7 +18,7 @@ export interface SavedReport {
   inputText: string;
 }
 
-const STORAGE_KEY = "truthlens_reports";
+const STORAGE_KEY = "veriprose_reports";
 
 function generateId(): string {
   return `REP-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -448,7 +448,7 @@ export function exportReportAsPdf(report: SavedReport): void {
       <section class="hero">
         <div class="hero-top">
           <div>
-            <div class="brand"><span class="brand-mark"></span>TruthLens AI</div>
+            <div class="brand"><span class="brand-mark"></span>VeriProse</div>
             <h1>Authenticity Analysis Report</h1>
             <p class="hero-subtitle">A detailed AI-generated text detection report with preserved extracted formatting, visual scoring, and sentence-level evidence.</p>
           </div>

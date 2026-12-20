@@ -1,7 +1,7 @@
 services:
   # ── Backend (FastAPI + Uvicorn) ─────────────────────────────
   - type: web
-    name: truthlens-ai-backend
+    name: veriprose-backend
     runtime: python
     rootDir: backend
     plan: free
@@ -21,7 +21,7 @@ services:
 
   # ── Frontend (Next.js) ──────────────────────────────────────
   - type: web
-    name: truthlens-ai-frontend
+    name: veriprose-frontend
     runtime: node
     rootDir: frontend
     plan: free
@@ -34,6 +34,6 @@ services:
         value: "20"
       - key: BACKEND_HOSTPORT
         fromService:
-          name: truthlens-ai-backend
+          name: veriprose-backend
           type: web
           property: hostport
