@@ -172,7 +172,7 @@ export function exportReportAsPdf(report: SavedReport): void {
           radial-gradient(circle at 88% 10%, rgba(239, 68, 68, 0.14), transparent 26%),
           linear-gradient(180deg, #f8fafc 0%, #eef2ff 52%, #f7fee7 100%);
         color: #111827;
-        font-family: Inter, Arial, Helvetica, sans-serif;
+        font-family: "Times New Roman", Times, serif;
         line-height: 1.55;
       }
       .page {
